@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Boxing multiview results</title>
+<title>Boxing in 3D</title>
 <meta name="claude:search" content="Viewer for synchronized multi-camera boxing videos and MAMMA 3D body motion. Play each clip with all cameras locked together, switch the body overlay on and off, and turn the 3D skeletons around. Also known as a motion capture results page or multiview player.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -26,32 +26,32 @@ figure{margin:0;position:relative}figure canvas{display:block;width:100%;aspect-
 figcaption{position:absolute;left:8px;top:8px;background:#000b;color:#fff;font-size:13px;padding:2px 8px;border-radius:4px}
 .key span{display:inline-flex;align-items:center;gap:6px;margin-right:14px}.key i{width:14px;height:14px;border-radius:50%}
 .bar{display:grid;grid-template-columns:7em 1fr 4em;gap:10px;align-items:center;margin:6px 0}.bar b{display:block;height:22px;background:var(--mat);border-radius:0 4px 4px 0}.bar.hi b{background:var(--rope)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px)}li{margin-bottom:8px}ul{padding-left:20px;margin:0}
+#scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}#scenes button{padding:0 0 10px;height:auto;text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;line-height:1.3;font-size:15px}#scenes img{display:block;width:100%;aspect-ratio:427/240;object-fit:cover;margin-bottom:8px;background:#1a222e}#scenes span{display:block;padding:0 10px}#scenes .q{font-weight:400;font-size:13px;opacity:.8}.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px)}li{margin-bottom:8px}ul{padding-left:20px;margin:0}
 .mut{color:var(--mut)}video{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
 @media(max-width:800px){.rec,.two{grid-template-columns:minmax(0,1fr)}#view{height:62vw;min-height:300px}}
 </style></head><body>
-<header class="band mat"><div class="in"><h1>Boxing multiview results</h1><p>Three cameras, synchronized by sound, turned into 3D body motion with <a style="color:inherit" href="https://mamma.is.tue.mpg.de/">MAMMA</a>. The cameras were calibrated from the people's movements, not a checkerboard, so treat sizes and foot positions as approximate.</p></div></header>
+<header class="band mat"><div class="in"><h1>Boxing in 3D from three cameras</h1><p>Real gym footage from three ordinary camcorders, synchronized by sound and turned into 3D body motion with <a style="color:inherit" href="https://mamma.is.tue.mpg.de/">MAMMA</a>. There was no calibration board, so treat sizes and foot positions as approximate.</p></div></header>
 <main>
 <section class="band"><div class="in"><h2>3D reconstruction</h2>
-<div id="scenes" hidden><button data-k="drill"></button></div><p id="about" class="mut"></p>
+<div id="scenes"></div><p id="about" class="mut"></p>
 <div class="rec"><div id="view"><p id="msg" role="status">Loading 3D motion…</p></div><div class="tiles" id="rt"></div></div>
 <div class="row"><button id="rplay">Play</button><button id="rback" aria-label="Previous frame">−1</button><button id="rfwd" aria-label="Next frame">+1</button><input id="rseek" type="range" min="0" value="0" aria-label="Reconstruction frame"><span class="time" id="rtime"></span>
 <select id="rspeed" aria-label="Reconstruction speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select><button id="ov" aria-pressed="true">Body overlay</button></div>
 <div class="row" id="cams"></div><div class="key" id="key"></div><p class="mut">Drag to turn, pinch or scroll to zoom. The small pyramids are the cameras.</p>
 </div></section>
-<section class="band" style="background:var(--soft)"><div class="in"><h2>Synced videos</h2>
+<section class="band" style="background:var(--soft)"><div class="in"><h2>More synced videos</h2>
 <div class="row" id="clips"></div><p id="cabout" class="mut"></p><div class="tiles sync" id="st"></div>
 <div class="row"><button id="splay">Play</button><button id="sback" aria-label="Previous frame">−1</button><button id="sfwd" aria-label="Next frame">+1</button><input id="sseek" type="range" min="0" value="0" aria-label="Clip frame"><span class="time" id="stime"></span>
 <select id="sspeed" aria-label="Clip speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></div>
 </div></section>
-<section class="band"><div class="in"><h2>How to read these results</h2><ul><li>The typical gap between the 3D bodies and the body points found in the video is 2.7 to 3.9 cm, depending on the camera. This measures fit to the video, not true 3D accuracy.</li><li>The cameras were estimated from the people, without a calibration board.</li><li>True size is a guess, based on an average height of 1.72 m.</li><li>Feet are mostly out of frame, so their positions are guesses.</li></ul></div></section></main>
+<section class="band"><div class="in"><h2>How to read these results</h2><ul><li>The gap is the typical (median) distance between the 3D body and the body points MAMMA found in the video, measured at the person. It shows fit to the video, not true 3D accuracy. Good is under 4 cm, fair is 4 to 6 cm, rough is above 6 cm.</li><li>Fast punches and crouching are the hardest: motion blur and gloves confuse the body detector, so sparring fits less tightly than coaching.</li><li>Camera zoom was measured from the cameras' own small turns, and camera positions from 40 minutes of people moving in the ring.</li><li>True size assumes an average height of 1.72 m. Feet are often out of frame, so their positions are guesses.</li></ul></div></section></main>
 <video id="rv" muted playsinline loop></video><video id="sv" muted playsinline loop></video>
 <script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),FPS=30000/1001,COL=['#e0566b','#e0b84f','#5fb37c'];
-const SC={drill:{src:'recon_drill',n:60,fps:FPS,cams:['cam04','cam09','cam10'],t:'Two seconds from the drill: two boxers and their trainer.'}};
-const CL=[{k:'drill_3view_01',b:'Drill, 56 s',n:1678,cams:['cam04','cam09','cam10'],t:'Two boxers and a trainer. The cameras barely move. The reconstruction above comes from this clip.'},{k:'spar_red_black_3view',b:'Sparring, 30 s',n:899,cams:['cam04','cam09','cam10'],t:'Real sparring. cam10 gets bumped during the clip, and cam09 often misses one fighter.'},{k:'steady_02',b:'Two cameras, 10 s',n:300,cams:['cam04','cam10'],t:'A short two-camera clip. The fighters are only standing.'}];
+let CLIPS=null;
+const CL=[{k:'drill_3view_01',b:'Drill, 56 s',n:1678,cams:['cam04','cam09','cam10'],t:'Two boxers and a trainer. The cameras barely move. '},{k:'spar_red_black_3view',b:'Sparring, 30 s',n:899,cams:['cam04','cam09','cam10'],t:'Real sparring. cam10 gets bumped during the clip, and cam09 often misses one fighter.'},{k:'steady_02',b:'Two cameras, 10 s',n:300,cams:['cam04','cam10'],t:'A short two-camera clip. The fighters are only standing.'}];
 async function blob(u,say){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;say&&say((n/1e6).toFixed(1)+' MB')}return new Blob(a,{type:u.endsWith('mp4')?'video/mp4':''})}
 // One video file holds all views, so they cannot drift apart. Each canvas shows one part of it.
 function player(p,v,draw){let m=null,seekTo=null;const o={f:0,
@@ -76,29 +76,29 @@ scn.add(new THREE.HemisphereLight('#fff','#5a6d88',.75));const s=new THREE.Direc
 const ro=new ResizeObserver(size);ro.observe(view)}catch(e){ren=null;console.error(e)}
 function home(){vw=null;fit();cam.position.set(3.2,-4.2,2.6);orb.target.set(0,0,.9);orb.update();dirty()}
 function look(c){const p=new THREE.Vector3(...c.pos),d=new THREE.Vector3(c.R[0][2],c.R[1][2],c.R[2][2]);cam.position.copy(p);orb.target.copy(p).addScaledVector(d,p.clone().setZ(0).length());vw=c;fit();orb.update();dirty()}
-function build(k){const m=meta[k];if(grp)scn.remove(grp);grp=new THREE.Group();scn.add(grp);
+function build(m){if(grp)scn.remove(grp);grp=new THREE.Group();scn.add(grp);
  const jg=new THREE.SphereGeometry(1,14,10),bg=new THREE.CylinderGeometry(1,.8,1,12);
- mesh=m.people.map((_,i)=>{const a=new THREE.MeshStandardMaterial({color:COL[i],roughness:.6}),j=new THREE.InstancedMesh(jg,a,m.joints[i][0].length),b=new THREE.InstancedMesh(bg,a,m.bones.length);j.frustumCulled=b.frustumCulled=false;grp.add(j,b);return{j,b}});
+ mesh=m.people.map((_,i)=>{const a=new THREE.MeshStandardMaterial({color:COL[i],roughness:.6}),j=new THREE.InstancedMesh(jg,a,m.joints),b=new THREE.InstancedMesh(bg,a,CLIPS.bones.length);j.frustumCulled=b.frustumCulled=false;grp.add(j,b);return{j,b}});
  for(const c of m.cams){const z=.45,x=z*c.res[0]/2/c.f[0],y=z*c.res[1]/2/c.f[1],w=(a,b,d)=>c.R.map((r,i)=>r[0]*a+r[1]*b+r[2]*d+c.pos[i]),o=w(0,0,0),q=[w(-x,-y,z),w(x,-y,z),w(x,y,z),w(-x,y,z)],v=[];q.forEach((a,i)=>v.push(...o,...a,...a,...q[(i+1)%4]));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));grp.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#fff'})))}
  const bs=[['Free view',home],...m.cams.map(c=>['From '+c.name,()=>look(c)])].map(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{pick($('cams'),b);f()};b.setAttribute('aria-pressed',!i);return b});$('cams').replaceChildren(...bs);home()}
 const UP=new THREE.Vector3(0,1,0),D=new THREE.Vector3(),A=new THREE.Vector3(),Bv=new THREE.Vector3(),Q=new THREE.Quaternion(),Sv=new THREE.Vector3(),X4=new THREE.Matrix4();
-function pose(f){if(!data||!ren)return;const m=data.m;mesh.forEach((q,i)=>{const J=m.joints[i][f];
+function pose(f){if(!data||!ren)return;const m=data.m,V=data.v,NJ=m.joints;mesh.forEach((q,i)=>{const J=[];for(let k=0;k<NJ;k++){const o=((i*m.frames+f)*NJ+k)*3;J.push([V[o]/1000,V[o+1]/1000,V[o+2]/1000])}
  J.forEach((p,k)=>{const r=k==15?.1:k<22?.034:k>24?.009:0;X4.makeScale(r,r,r).setPosition(...p);q.j.setMatrixAt(k,X4)});
- m.bones.forEach(([a,b],k)=>{A.set(...J[a]);Bv.set(...J[b]);const l=D.subVectors(Bv,A).length()||1e-4,r=b<22?.022:.007;Q.setFromUnitVectors(UP,D.divideScalar(l));X4.compose(A.add(Bv).multiplyScalar(.5),Q,Sv.set(r,l,r));q.b.setMatrixAt(k,X4)});
+ CLIPS.bones.forEach(([a,b],k)=>{A.set(...J[a]);Bv.set(...J[b]);const l=D.subVectors(Bv,A).length()||1e-4,r=b<22?.022:.007;Q.setFromUnitVectors(UP,D.divideScalar(l));X4.compose(A.add(Bv).multiplyScalar(.5),Q,Sv.set(r,l,r));q.b.setMatrixAt(k,X4)});
  q.j.instanceMatrix.needsUpdate=q.b.instanceMatrix.needsUpdate=true});dirty()}
 const rv=$('rv'),sv=$('sv');let overlay=true,tok=0,stok=0;
 const rp=player('r',rv,f=>{paint($('rt'),rv,overlay?854:0);pose(f)}),sp=player('s',sv,()=>paint($('st'),sv,0));
 $('ov').onclick=()=>{overlay=!overlay;$('ov').setAttribute('aria-pressed',overlay);paint($('rt'),rv,overlay?854:0)};
 function src(v,b){if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(b);v.load();v.currentTime=.001}
-async function scene(k){const t=++tok,s=SC[k];pick($('scenes'),document.querySelector('[data-k='+k+']'));data=null;rv.pause();$('about').textContent=s.t;tiles($('rt'),s.cams);$('rt').className='tiles'+(s.cams.length>3?' four':'');rp.set(s);$('msg').hidden=false;
- try{const vb=await blob('media/'+s.src+'.mp4',x=>t===tok&&($('msg').textContent='Loading video, '+x));if(t!==tok)return;src(rv,vb);
- if(!ren){$('msg').textContent='3D needs WebGL, which is not available in this browser. The overlay videos still work.';return}meta=meta||await(await fetch('media/recon.json')).json();
- if(t!==tok)return;
- build(k);data={m:meta[k]};pose(rp.f);$('key').replaceChildren(...meta[k].people.map((n,i)=>{const s=document.createElement('span'),c=document.createElement('i');c.style.background=COL[i];s.append(c,n);return s}));$('msg').hidden=true}
+async function scene(m,btn){const t=++tok;pick($('scenes'),btn);data=null;rv.pause();$('about').textContent=m.about+' Typical gap between body and video: '+m.cm+' cm.';tiles($('rt'),m.cams.map(c=>c.name));rp.set({n:m.frames,fps:CLIPS.fps});$('msg').hidden=false;
+ try{const [vb,jb]=await Promise.all([blob('media/'+m.id+'.mp4',x=>t===tok&&($('msg').textContent='Loading video, '+x)),blob('media/'+m.id+'.bin')]);if(t!==tok)return;src(rv,vb);
+ $('key').replaceChildren(...m.people.map((n,i)=>{const s=document.createElement('span'),c=document.createElement('i');c.style.background=COL[i];s.append(c,n);return s}));
+ if(!ren){$('msg').textContent='3D needs WebGL, which is not available in this browser. The overlay videos still work.';return}
+ const v=new Int16Array(await jb.arrayBuffer());if(t!==tok)return;build(m);data={m,v};pose(rp.f);$('msg').hidden=true}
  catch(e){if(t===tok)$('msg').textContent='Could not load this part: '+e.message}}
 async function clip(c,b){const t=++stok;pick($('clips'),b);sv.pause();tiles($('st'),c.cams);sp.set({n:c.n,fps:FPS});try{const vb=await blob('media/'+c.k+'.mp4',x=>t===stok&&($('cabout').textContent='Loading video, '+x));if(t!==stok)return;$('cabout').textContent=c.t;src(sv,vb)}catch(e){$('cabout').textContent='Could not load this clip: '+e.message}}
-$('scenes').querySelectorAll('button').forEach(b=>b.onclick=()=>scene(b.dataset.k));
 const cb=CL.map(c=>{const b=document.createElement('button');b.textContent=c.b;b.onclick=()=>clip(c,b);return b});$('clips').append(...cb);
-scene('drill');clip(CL[0],cb[0]);
+clip(CL[0],cb[0]);
+fetch('media/clips.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{CLIPS=d;const bs=d.clips.map(m=>{const b=document.createElement('button'),i=document.createElement('img'),a=document.createElement('span'),q=document.createElement('span');i.src='media/'+m.id+'.jpg';i.alt='';a.textContent=m.title;q.className='q';q.textContent=m.quality+' fit, '+(m.frames/d.fps).toFixed(0)+' s';b.append(i,a,q);b.onclick=()=>scene(m,b);return b});$('scenes').append(...bs);scene(d.clips[0],bs[0])}).catch(e=>$('msg').textContent='Could not load the clips: '+e.message);
 }
 </script></body></html>
